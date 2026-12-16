@@ -1,0 +1,9 @@
+GA6 "The chart without a CSV" - extraction script
+Chart URL: $GA6_CHART_URL
+
+import os, re, json, base64, io, httpx
+from PIL import Image
+
+html = httpx.get(os.environ["GA6_CHART_URL"], follow_redirects=True, timeout=30).text
+data = json.loads(re.search(r'const \{type,points\}=(\{.*?\});', html).group(1))
+# Each point has a base64 PNG tooltip image; decode 5x7 bitmap digits (3x3 scaled) to int.
